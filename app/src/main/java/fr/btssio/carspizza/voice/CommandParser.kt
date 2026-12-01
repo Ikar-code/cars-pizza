@@ -265,6 +265,17 @@ class CommandParser(menu: List<MenuEntry>) {
                 .replace(Regex("[^a-z0-9]+"), " ")
                 .trim()
 
+        /**
+         * Vrai si la phrase ressemble à un ordre de commande (un nombre ou un verbe d'action).
+         * Sert en écoute permanente à ne pas répondre « je n'ai pas compris » au bruit ambiant.
+         */
+        fun looksLikeOrder(raw: String): Boolean =
+            normalize(raw).split(' ').any {
+                it.toIntOrNull() != null ||
+                    (it in NUMBER_WORDS && it != "un" && it != "une") ||
+                    it in ADD_VERBS || it in REMOVE_VERBS
+            }
+
         /** Pluriel simplifié : « reines » → « reine », « gateaux » → « gateau ». */
         fun stem(token: String): String =
             if (token.length > 3 && (token.endsWith("s") || token.endsWith("x"))) token.dropLast(1) else token

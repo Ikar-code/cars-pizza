@@ -23,7 +23,10 @@ class SpeechManager(
         fun onProcessing()
         /** Hypothèses de reconnaissance, de la plus probable à la moins probable. */
         fun onResults(alternatives: List<String>)
-        fun onError(message: String)
+        /**
+         * [silent] : simple silence (rien entendu), à ne pas signaler. L'écoute doit simplement reprendre.
+         */
+        fun onError(message: String, silent: Boolean)
     }
 
     private var recognizer: SpeechRecognizer? = null
@@ -33,7 +36,7 @@ class SpeechManager(
 
     fun start() {
         if (!isAvailable) {
-            callbacks.onError("La reconnaissance vocale n'est pas disponible sur cet appareil.")
+            callbacks.onError("La reconnaissance vocale n'est pas disponible sur cet appareil.", false)
             return
         }
         val engine = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also {
@@ -76,12 +79,15 @@ class SpeechManager(
         override fun onEndOfSpeech() = callbacks.onProcessing()
 
         override fun onError(error: Int) {
-            callbacks.onError(describe(error))
+            callbacks.onError(
+                describe(error),
+                error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT,
+            )
         }
 
         override fun onResults(results: Bundle?) {
             val texts = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
-            if (texts.isEmpty()) callbacks.onError(describe(SpeechRecognizer.ERROR_NO_MATCH))
+            if (texts.isEmpty()) callbacks.onError(describe(SpeechRecognizer.ERROR_NO_MATCH), true)
             else callbacks.onResults(texts)
         }
 
