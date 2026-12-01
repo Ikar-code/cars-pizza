@@ -113,6 +113,12 @@ class GeminiLiveClient(
         )
     }
 
+    /** Signale une pause du micro (plus d'audio envoyé tant qu'il n'y a pas de voix). */
+    fun sendAudioStreamEnd() {
+        if (!ready || finished.get()) return
+        socket?.send("""{"realtimeInput":{"audioStreamEnd":true}}""")
+    }
+
     fun sendToolResponse(results: List<ToolResult>) {
         if (finished.get()) return
         val responses = JSONArray()
@@ -143,6 +149,8 @@ class GeminiLiveClient(
                 JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt))),
             )
             .put("tools", tools)
+            // Écoute permanente : sans compression, une session audio s'arrête au bout de quelques minutes.
+            .put("contextWindowCompression", JSONObject().put("slidingWindow", JSONObject()))
             .put("inputAudioTranscription", JSONObject())
             .put("outputAudioTranscription", JSONObject()),
     )

@@ -11,6 +11,9 @@ interface PizzaDao {
     @Query("SELECT * FROM pizza ORDER BY name COLLATE NOCASE")
     fun observeAll(): Flow<List<PizzaEntity>>
 
+    @Query("SELECT * FROM pizza ORDER BY name COLLATE NOCASE")
+    suspend fun all(): List<PizzaEntity>
+
     @Query("SELECT * FROM pizza WHERE is_available = 1 ORDER BY name COLLATE NOCASE")
     suspend fun available(): List<PizzaEntity>
 

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
@@ -47,6 +48,12 @@ class OrderRepository(
         ticketDao.observeRecent().map { list -> list.map { it.toDomain() } }
 
     suspend fun availablePizzas(): List<Pizza> = pizzaDao.available().map { it.toDomain() }
+
+    /** Toute la carte, y compris les pizzas épuisées (gestion du menu à la voix). */
+    suspend fun allPizzas(): List<Pizza> = pizzaDao.all().map { it.toDomain() }
+
+    /** Instantané des tickets en cours et des 7 derniers jours, par ordre d'arrivée. */
+    suspend fun recentTickets(): List<TicketWithDetails> = tickets.first()
 
     fun currentDraft(): DraftOrder = _draft.value
 
